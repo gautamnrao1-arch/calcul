@@ -3,107 +3,1039 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Debug Challenge: Calculator</title>
+    <title>Apex Roofing UK | Trusted Professional Roofing Services</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            height: 100vh; 
+        /* CSS RESET & VARIABLES */
+        :root {
+            --primary-dark: #1e252b; /* Dark Slate Grey */
+            --secondary-dark: #2c353d; /* Charcoal */
+            --accent-orange: #e67e22; /* Burnt Orange */
+            --accent-hover: #d35400;
+            --light-bg: #f8f9fa;
+            --text-light: #ffffff;
+            --text-dark: #333333;
+            --text-muted: #7f8c8d;
+            --transition-fast: all 0.3s ease;
+            --max-width: 1200px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --box-shadow-hover: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
             margin: 0;
-            background: #1a1a1a; 
-            font-family: 'Montserrat', sans-serif;
-        }
-        .calculator { 
-            background: #2d2d2d; 
-            padding: 25px; 
-            border-radius: 15px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-        #display { 
-            width: 100%; 
-            height: 50px; 
-            margin-bottom: 15px; 
-            text-align: right; 
-            padding: 10px;
-            font-size: 24px; 
-            background: #111;
-            color: #00ff00;
-            border: none;
-            border-radius: 5px;
+            padding: 0;
             box-sizing: border-box;
         }
-        .buttons { 
-            display: grid; 
-            grid-template-columns: repeat(4, 1fr); 
-            gap: 12px; 
+
+        html {
+            scroll-behavior: smooth;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-dark);
+            background-color: var(--light-bg);
         }
-        button { 
-            padding: 20px; 
-            font-size: 20px; 
-            cursor: pointer; 
+
+        body {
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* FULL PAGE BACKGROUND LAYER */
+        .site-bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* Placeholder high-quality roofing image */
+            background-image: url('https://images.unsplash.com/photo-1635424710928-0544e8512eae?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            z-index: -2;
+        }
+
+        .site-bg-overlay::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            opacity: 0.65; /* Generates beautiful contrast for readable text overlay */
+            z-index: -1;
+        }
+
+        /* ACCESSIBILITY */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        /* STICKY NAVIGATION */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(30, 37, 43, 0.95);
+            border-bottom: 3px solid var(--accent-orange);
+            z-index: 1000;
+            box-shadow: var(--box-shadow);
+        }
+
+        .nav-container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+
+        .logo a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span {
+            color: var(--accent-orange);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition-fast);
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--accent-orange);
+        }
+
+        /* Hamburger Menu for Mobile */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
             border: none;
-            border-radius: 8px;
-            background: #444;
-            color: white;
-            transition: background 0.2s;
         }
-        button:hover { background: #555; }
-        .operator { background: #f39c12; }
-        .equal { background: #27ae60; grid-column: span 2; }
-        .clear { background: #c0392b; grid-column: span 2; }
+
+        .menu-toggle span {
+            display: block;
+            width: 25px;
+            height: 3px;
+            background-color: var(--text-light);
+            transition: var(--transition-fast);
+        }
+
+        /* PAGE STRUCTURE & PAGES SETUP */
+        .page {
+            display: none;
+            padding-top: 80px; /* Offset for the sticky nav */
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* HERO SECTION */
+        .hero {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--text-light);
+            padding: 4rem 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            max-width: 800px;
+            margin-bottom: 2.5rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+
+        /* BUTTONS Styling */
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-orange);
+            color: var(--text-light);
+            box-shadow: 0 4px 6px rgba(230, 126, 34, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(230, 126, 34, 0.4);
+        }
+
+        .btn-pill-container {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .btn-pill {
+            padding: 0.75rem 2.5rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--box-shadow);
+        }
+
+        .btn-pill:hover {
+            transform: scale(1.05);
+            box-shadow: var(--box-shadow-hover);
+        }
+
+        .btn-call {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .btn-email {
+            background-color: #3498db;
+            color: white;
+        }
+
+        /* SECTION CONFIGURATIONS */
+        .section-light {
+            background-color: rgba(255, 255, 255, 0.96);
+            padding: 5rem 2rem;
+        }
+
+        .section-dark {
+            background-color: rgba(44, 53, 61, 0.96);
+            color: var(--text-light);
+            padding: 5rem 2rem;
+        }
+
+        .section-container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background-color: var(--accent-orange);
+            margin: 0.75rem auto 0;
+            border-radius: 2px;
+        }
+
+        /* GRID LAYOUTS */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 3rem;
+        }
+
+        /* CARD CAROUSEL/GRID EFFECTS */
+        .card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition-fast);
+            border-top: 4px solid var(--accent-orange);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--box-shadow-hover);
+        }
+
+        .section-dark .card {
+            background: var(--primary-dark);
+            border-top-color: var(--accent-orange);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            color: var(--accent-orange);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+
+        /* ABOUT SECTION SPECIFIC */
+        .about-content {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .about-text {
+            flex: 1 1 450px;
+        }
+
+        .about-text p {
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* TESTIMONIAL CARDS */
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .testimonial-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-7px);
+            box-shadow: var(--box-shadow-hover);
+        }
+
+        .client-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .client-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-orange);
+        }
+
+        .client-info h4 {
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+        }
+
+        .client-info span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .rating-stars {
+            color: #f1c40f;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .quote-text {
+            font-style: italic;
+            color: #555;
+            position: relative;
+        }
+
+        /* CONTACT FORM & DETAILS */
+        .contact-details-box {
+            background: var(--secondary-dark);
+            color: white;
+            padding: 2.5rem;
+            border-radius: 8px;
+            height: 100%;
+        }
+
+        .contact-info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-info-item i {
+            font-size: 1.2rem;
+            color: var(--accent-orange);
+            margin-top: 0.25rem;
+        }
+
+        .contact-form-box {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: var(--transition-fast);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.2);
+        }
+
+        .map-responsive {
+            margin-top: 2rem;
+            overflow: hidden;
+            border-radius: 8px;
+            height: 250px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .map-responsive iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* FOOTER MODULE */
+        footer {
+            background-color: var(--primary-dark);
+            color: var(--text-light);
+            padding: 4rem 2rem 1.5rem;
+            border-top: 4px solid var(--accent-orange);
+        }
+
+        .footer-grid {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-col h4 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .footer-col h4::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 35px;
+            height: 2px;
+            background-color: var(--accent-orange);
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-col ul li a {
+            color: #b2bec3;
+            text-decoration: none;
+            transition: var(--transition-fast);
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--accent-orange);
+            padding-left: 5px;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-icons a {
+            display: inline-flex;
+            width: 40px;
+            height: 40px;
+            background-color: var(--secondary-dark);
+            color: white;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            transition: var(--transition-fast);
+            text-decoration: none;
+        }
+
+        .social-icons a:hover {
+            background-color: var(--accent-orange);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #34495e;
+            font-size: 0.9rem;
+            color: #b2bec3;
+        }
+
+        /* RESPONSIVE MEDIA QUERIES */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 70px);
+                background-color: var(--primary-dark);
+                flex-direction: column;
+                align-items: center;
+                padding-top: 3rem;
+                transition: var(--transition-fast);
+                gap: 2.5rem;
+            }
+
+            .nav-links.mobile-active {
+                left: 0;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .btn-pill-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+            }
+            
+            .btn-pill {
+                width: 100%;
+                max-width: 280px;
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <div class="calculator">
-        <input type="text" id="display" readonly>
-        
-        <div class="buttons">
-            <button class="clear" onclick="clearDisplay()">C</button>
-            <button class="operator" onclick="appendToDisplay('/')">/</button>
-            <button class="operator" onclick="appendToDisplay('*')">*</button>
+    <div class="site-bg-overlay" aria-hidden="true"></div>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo">
+                <a href="#home" onclick="navigateToPage('home')">
+                    <i class="fa-solid from-neutral-600 fa-trowel-bricks" style="color: var(--accent-orange)"></i>
+                    APEX<span>ROOFING</span>
+                </a>
+            </div>
             
-            <button onclick="appendToDisplay('7')">7</button>
-            <button onclick="appendToDisplay('8')">8</button>
-            <button onclick="appendToDisplay('9')">9</button>
-            <button class="operator" onclick="appendToDisplay('-')">-</button>
-            
-            <button onclick="appendToDisplay('4')">4</button>
-            <button onclick="appendToDisplay('5')">5</button>
-            <button onclick="appendToDisplay('6')">6</button>
-            <button class="operator" onclick="appendToDisplay('+')">+</button>
-            
-            <button onclick="appendToDisplay('1')">1</button>
-            <button onclick="appendToDisplay('2')">2</button>
-            <button onclick="appendToDisplay('3')">3</button>
-            <button class="equal" onclick="calculate()">=</button>
+            <button class="menu-toggle" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav>
+                <ul class="nav-links" id="nav-menu">
+                    <li><a href="#home" class="nav-item active" data-page="home">Home</a></li>
+                    <li><a href="#services-anchor" class="nav-item" data-page="home" id="services-nav-link">Services</a></li>
+                    <li><a href="#testimonials" class="nav-item" data-page="testimonials">Testimonials</a></li>
+                    <li><a href="#contact" class="nav-item" data-page="contact">Contact Us</a></li>
+                </ul>
+            </nav>
         </div>
-    </div>
+    </header>
+
+    <main id="home-page" class="page active-page">
+        <section class="hero">
+            <h1>Trusted Roofing Experts Across the UK</h1>
+            <p>From prompt structural disaster emergency leak patch-ups to full slate/tile master replacements, our accredited local engineering specialists keep your structural envelope perfectly warm and dry.</p>
+            <a href="#contact" onclick="navigateToPage('contact')" class="btn btn-primary" aria-label="Navigate to contact form to get a quote">Get a Free Quote Today</a>
+        </section>
+
+        <section id="services-anchor" class="section-light">
+            <div class="section-container">
+                <h2 class="section-title">Our Professional Services</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-house-chimney-crack"></i></div>
+                        <h3>Emergency Roof Repairs</h3>
+                        <p>Fast responses to safely repair leaks, storm degradation, structurally detached tiles, and structural wind destruction across residential profiles.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-layer-group"></i></div>
+                        <h3>Complete Re-Roofing</h3>
+                        <p>Complete structural upgrade master installations utilizing industry leading classic slate or modern interlocking composite tile arrays built to last generationally.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-cubes"></i></div>
+                        <h3>Modern Flat Roofing</h3>
+                        <p>High performance, perfectly sealed EPDM rubberized coatings and classic high-grade hot felt integration systems built for sleek modern extensions.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-cloud-showers-heavy"></i></div>
+                        <h3>Guttering & Fascias</h3>
+                        <p>Full spectrum replacement and maintenance of uPVC flow gutters, structural soffits, and underlying dampness defense elements.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                        <h3>Roof Inspections</h3>
+                        <p>Comprehensive drone-assisted structural inspections and diagnostic data reporting built to reveal hidden issues before buying or selling properties.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-building"></i></div>
+                        <h3>Commercial Repairs</h3>
+                        <p>Large scale structural services explicitly optimized for warehouses, multi-family high-density systems, public properties, and industrial systems.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-dark">
+            <div class="section-container">
+                <h2 class="section-title">Why Property Owners Choose Us</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h3>Fully Insured & Certified</h3>
+                        <p>Rest easy with our operations completely bonded by absolute operational liability coverage and full compliance with standard UK building codes.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <h3>100% Local UK Tradesmen</h3>
+                        <p>No external sub-contractors. Our experienced regional engineers understand domestic British structural demands and regional architectural design styling.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-award"></i></div>
+                        <h3>25+ Years Experience</h3>
+                        <p>Delivering absolute craftsmanship transparency across our multi-decade operational history in professional domestic services.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-light">
+            <div class="section-container">
+                <div class="about-content">
+                    <div class="about-text">
+                        <h2 style="font-size: 2rem; margin-bottom: 1.5rem; position:relative;">About Our Firm</h2>
+                        <p>Founded originally on standard family trade fundamentals, Apex Roofing UK has expanded organically into a premier regional service infrastructure network known throughout England, Scotland, and Wales.</p>
+                        <p>We pride ourselves on non-negotiable material quality standards, straightforward pricing transparency, and an absolute zero-pressure estimation policy that empowers every client.</p>
+                        <a href="#contact" onclick="navigateToPage('contact')" class="btn btn-primary">Speak With An Expert</a>
+                    </div>
+                    <div style="flex: 1 1 350px; text-align: center;">
+                        <img src="https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=600&q=80" alt="Newly completed roof structure safely tiled" style="width:100%; max-width:500px; border-radius:8px; box-shadow: var(--box-shadow);" />
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <main id="testimonials-page" class="page">
+        <section class="section-light">
+            <div class="section-container">
+                <h2 class="section-title">Verified Customer Reviews</h2>
+                
+                <div class="testimonial-grid">
+                    <div class="testimonial-card">
+                        <div>
+                            <div class="rating-stars" aria-label="5 out of 5 stars rating">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                            </div>
+                            <p class="quote-text">"Apex replaced our aging Victorian slate roof in under a week. Clean workspace every night, absolute clarity on quotes, and an flawless finish. Highly recommended!"</p>
+                        </div>
+                        <div class="client-profile" style="margin-top: 2rem; margin-bottom: 0;">
+                            <img class="client-img" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&h=150&q=80" alt="Sarah T. Headshot Profile Portrait">
+                            <div class="client-info">
+                                <h4>Sarah T.</h4>
+                                <span>Manchester, UK</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial-card">
+                        <div>
+                            <div class="rating-stars" aria-label="5 out of 5 stars rating">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                            </div>
+                            <p class="quote-text">"After a massive storm tore away three high ridge tiles, their emergency crew responded within two hours to securely seal it against rainwater. Fantastic emergency service."</p>
+                        </div>
+                        <div class="client-profile" style="margin-top: 2rem; margin-bottom: 0;">
+                            <img class="client-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80" alt="David M. Headshot Profile Portrait">
+                            <div class="client-info">
+                                <h4>David M.</h4>
+                                <span>Birmingham, UK</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial-card">
+                        <div>
+                            <div class="rating-stars" aria-label="5 out of 5 stars rating">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                            </div>
+                            <p class="quote-text">"Our flat garage extension had deep pool routing defects. The crew laid modern EPDM membrane effortlessly. Water sheds cleanly off now. Total professionals."</p>
+                        </div>
+                        <div class="client-profile" style="margin-top: 2rem; margin-bottom: 0;">
+                            <img class="client-img" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&h=150&q=80" alt="Elena R. Headshot Profile Portrait">
+                            <div class="client-info">
+                                <h4>Elena R.</h4>
+                                <span>London, UK</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial-card">
+                        <div>
+                            <div class="rating-stars" aria-label="5 out of 5 stars rating">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                            </div>
+                            <p class="quote-text">"Excellent experience from start to finish. Transparent project fees with zero pressure or hidden charges. The clean up crew didn't leave a single scrap behind."</p>
+                        </div>
+                        <div class="client-profile" style="margin-top: 2rem; margin-bottom: 0;">
+                            <img class="client-img" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&h=150&q=80" alt="James W. Headshot Profile Portrait">
+                            <div class="client-info">
+                                <h4>James W.</h4>
+                                <span>Leeds, UK</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <main id="contact-page" class="page">
+        <section class="section-light">
+            <div class="section-container">
+                <h2 class="section-title">Connect With Our Team</h2>
+                
+                <div class="btn-pill-container">
+                    <a href="tel:+442079460958" class="btn btn-pill btn-call" aria-label="Call Apex Roofing office phone line"><i class="fa-solid fa-phone"></i> Call Us Now</a>
+                    <a href="mailto:info@yourroofingcompany.co.uk?subject=Roofing%20Service%20Inquiry" class="btn btn-pill btn-email" aria-label="Open native mail client to email Apex Roofing"><i class="fa-solid fa-envelope"></i> Email Us</a>
+                </div>
+
+                <div class="grid-2">
+                    <div class="contact-details-box">
+                        <h3>Contact Information</h3>
+                        <p style="color:#b2bec3; margin-bottom: 2rem;">Have questions or need emergency assistance? Reach out via phone, email, or visit our central headquarters office directly.</p>
+                        
+                        <div class="contact-info-item">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <div>
+                                <strong>Headquarters Location:</strong>
+                                <p style="color:#b2bec3;">74 High Street, Greater Manchester,<br>M4 1HQ, United Kingdom</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-info-item">
+                            <i class="fa-solid fa-phone"></i>
+                            <div>
+                                <strong>Phone Helpline:</strong>
+                                <p style="color:#b2bec3;">+44 (0) 20 7946 0958</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-info-item">
+                            <i class="fa-solid fa-envelope"></i>
+                            <div>
+                                <strong>General Support Email:</strong>
+                                <p style="color:#b2bec3;">info@yourroofingcompany.co.uk</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-info-item">
+                            <i class="fa-solid fa-clock"></i>
+                            <div>
+                                <strong>Working Standard Hours:</strong>
+                                <p style="color:#b2bec3;">Mon - Sat: 07:00 - 18:00<br>Sunday: Emergency Call-outs Only</p>
+                            </div>
+                        </div>
+
+                        <div class="map-responsive">
+                            <iframe title="Apex Roofing Central Office Google Map Location" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d152259.0354060855!2d-2.3927218671874983!3d53.480759299999994!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487bb1c2cc6893db%3A0x27ec1e9c565a0856!2sManchester!5e0!3m2!1sen!2suk!4v1710000000000!5m2!1sen!2suk" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                    </div>
+
+                    <div class="contact-form-box">
+                        <h3 style="margin-bottom: 1.5rem; color:var(--primary-dark)">Request a Free Assessment</h3>
+                        <form id="quote-request-form" onsubmit="handleFormSubmission(event)">
+                            <div class="form-group">
+                                <label for="client-name">Your Full Name <span style="color:red">*</span></label>
+                                <input type="text" id="client-name" class="form-control" required placeholder="John Doe">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="client-email">Email Address <span style="color:red">*</span></label>
+                                <input type="email" id="client-email" class="form-control" required placeholder="john@example.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="client-phone">Phone / Mobile Number</label>
+                                <input type="tel" id="client-phone" class="form-control" placeholder="07123 456789">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="service-type">Required Service Specialty</label>
+                                <select id="service-type" class="form-control">
+                                    <option value="repair">Emergency Roof Leak Repair</option>
+                                    <option value="re-roof">Complete Tile/Slate Re-Roofing</option>
+                                    <option value="flat">EPDM / Felt Flat Roofing</option>
+                                    <option value="gutter">Guttering & Fascias</option>
+                                    <option value="survey">Inspection & Assessment</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="client-message">Project Details / Requirements <span style="color:red">*</span></label>
+                                <textarea id="client-message" rows="5" class="form-control" required placeholder="Describe your structural roofing issues or requirements here..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width:100%; border-radius:4px; margin-top:0.5rem;">Submit Inquiry</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4 style="color:var(--text-light)">Apex Roofing UK</h4>
+                <p style="color: #b2bec3; font-size: 0.95rem; margin-bottom: 1rem;">Providing structural craftsmanship and water management systems across British residential frameworks safely since years past.</p>
+                <div class="social-icons">
+                    <a href="#" aria-label="Visit our corporate Facebook page"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Follow us on corporate X profile"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="#" aria-label="Visit our LinkedIn professional network board"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-col">
+                <h4>Quick Navigation</h4>
+                <ul>
+                    <li><a href="#home" onclick="navigateToPage('home')">Home Dashboard</a></li>
+                    <li><a href="#services-anchor" onclick="navigateToPage('home'); setTimeout(() => document.getElementById('services-anchor').scrollIntoView(), 100);">Services Spectrum</a></li>
+                    <li><a href="#testimonials" onclick="navigateToPage('testimonials')">Client Reviews</a></li>
+                    <li><a href="#contact" onclick="navigateToPage('contact')">Get Free Quote</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Our Service Portfolio</h4>
+                <ul style="color: #b2bec3; font-size: 0.95rem;">
+                    <li>Slate & Composite Tiling</li>
+                    <li>EPDM Seamless Rubber Systems</li>
+                    <li>Storm Damage Reconstruction</li>
+                    <li>uPVC Flow Gutter Arrays</li>
+                    <li>Chimney Flash Flashing Repairs</li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Support & Hours</h4>
+                <ul style="color: #b2bec3; font-size: 0.95rem;">
+                    <li><i class="fa-solid fa-phone" style="color:var(--accent-orange)"></i> +44 20 7946 0958</li>
+                    <li><i class="fa-solid fa-envelope" style="color:var(--accent-orange)"></i> info@yourroofingcompany.co.uk</li>
+                    <li style="margin-top: 0.5rem;">Mon - Sat: 07:00 - 18:00</li>
+                    <li style="color: var(--accent-orange); font-weight: 600;">24/7 Emergency Line Active</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Apex Roofing UK. All Rights Reserved. Fully Certified Tradesmen. Designed for Accessibility.</p>
+        </div>
+    </footer>
 
     <script>
-        const display = document.getElementById('display');
+        // DOM Elements
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const navMenu = document.getElementById('nav-menu');
+        const navLinks = document.querySelectorAll('.nav-item');
+        const pages = document.querySelectorAll('.page');
 
-        function appendToDisplay(input) {
-            // BUG #1: This replaces the text instead of adding to it.
-            // Hint: Look at the difference between "=" and "+="
-            display.value = input; 
-        }
+        // Page Router Engine Toggler
+        function navigateToPage(targetPageId) {
+            // Hide all pages, expose current selection
+            pages.forEach(page => {
+                page.classList.remove('active-page');
+                if(page.id === `${targetPageId}-page`) {
+                    page.classList.add('active-page');
+                }
+            });
 
-        function clearDisplay() {
-            display.value = "";
-        }
-
-        function calculate() {
-            try {
-                // BUG #2: There is a typo in the variable name below.
-                // Hint: Check the spelling of 'display'
-                display.value = eval(displa.value); 
-            } catch (error) {
-                // BUG #3: The UI doesn't update when the math is invalid (like 5++5).
-                // Hint: You need to set display.value here.
-                console.error("Invalid calculation attempted");
+            // Re-render Navigation link markers active highlights
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if(link.getAttribute('data-page') === targetPageId && !link.id.includes('services')) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Special correction if Services clicked via standard page toggle redirect loop
+            if (targetPageId === 'home') {
+                const isServicesTrigger = window.location.hash === '#services-anchor';
+                if (!isServicesTrigger) {
+                    window.scrollTo(0, 0);
+                }
+            } else {
+                window.scrollTo(0, 0);
             }
+
+            // Collapse Mobile Navigation Panel if extended open
+            navMenu.classList.remove('mobile-active');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        // Mobile Menu Button Action Trigger
+        mobileMenuBtn.addEventListener('click', () => {
+            const isOpened = navMenu.classList.toggle('mobile-active');
+            mobileMenuBtn.setAttribute('aria-expanded', isOpened ? 'true' : 'false');
+        });
+
+        // Track user navigation requests across links
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                const targetPage = link.getAttribute('data-page');
+                
+                // Services sub-anchor routing check inside home view logic scope
+                if (link.id === 'services-nav-link') {
+                    e.preventDefault();
+                    navigateToPage('home');
+                    document.getElementById('nav-menu').classList.remove('mobile-active');
+                    link.classList.add('active');
+                    
+                    setTimeout(() => {
+                        document.getElementById('services-anchor').scrollIntoView({ behavior: 'smooth' });
+                    }, 80);
+                    return;
+                }
+
+                e.preventDefault();
+                navigateToPage(targetPage);
+                window.location.hash = link.getAttribute('href');
+            });
+        });
+
+        // Initialize view based on initial address bar hash string values
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentHash = window.location.hash;
+            if (currentHash === '#testimonials') {
+                navigateToPage('testimonials');
+            } else if (currentHash === '#contact') {
+                navigateToPage('contact');
+            } else if (currentHash === '#services-anchor') {
+                navigateToPage('home');
+                setTimeout(() => {
+                    document.getElementById('services-anchor').scrollIntoView();
+                    document.getElementById('services-nav-link').classList.add('active');
+                }, 150);
+            } else {
+                navigateToPage('home');
+            }
+        });
+
+        // Frontend Client Intake Interaction Handler Logic Simulation
+        function handleFormSubmission(event) {
+            event.preventDefault();
+            const name = document.getElementById('client-name').value;
+            alert(`Thank you, ${name}! Your roofing service request has been registered. One of our engineers will contact you shortly via phone or email.`);
+            document.getElementById('quote-request-form').reset();
         }
     </script>
 </body>
